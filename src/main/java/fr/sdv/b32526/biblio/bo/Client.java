@@ -3,6 +3,7 @@ package fr.sdv.b32526.biblio.bo;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -15,12 +16,21 @@ public class Client implements Serializable
     private Integer id;
     @Column(name = "NOM")
     private String nom;
-    @Column(name = "PRNOM")
+    @Column(name = "PRENOM")
     private String prenom;
-    @OneToMany(mappedBy = "toto")
+    @OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
     private Set<Emprunt> emprunts;
 
+    {
+        emprunts = new HashSet<>();
+    }
+
     public Client() {
+    }
+
+    public Client(String nom, String prenom) {
+        this.nom = nom;
+        this.prenom = prenom;
     }
 
     public Integer getId() {
@@ -47,6 +57,25 @@ public class Client implements Serializable
         this.prenom = prenom;
     }
 
+    public Set<Emprunt> getEmprunts() {
+        return emprunts;
+    }
+
+    public void setEmprunts(Set<Emprunt> emprunts) {
+        this.emprunts = emprunts;
+    }
+
+    //Méthodes utilitaires pour synchroniser vos data en mémoire
+    public void addEmprunt(Emprunt emprunt) {
+        if (null != emprunt) {
+            emprunt.setClient(this);
+        }
+    }
+    public void removeEmprunt(Emprunt emprunt) {
+        if(null != emprunt) {
+            emprunt.setClient(null);
+        }
+    }
 
     @Override
     public String toString() {

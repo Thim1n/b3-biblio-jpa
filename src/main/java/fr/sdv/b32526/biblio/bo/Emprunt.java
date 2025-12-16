@@ -3,6 +3,7 @@ package fr.sdv.b32526.biblio.bo;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -21,8 +22,8 @@ public class Emprunt implements java.io.Serializable {
     private int delai;
     @ManyToOne
     @JoinColumn(name = "ID_CLIENT")
-    private Client toto;
-    @ManyToMany
+    private Client client;
+    @ManyToMany(cascade = CascadeType.ALL)
     @JoinTable(
             name = "COMPO",
             joinColumns = @JoinColumn(name = "ID_EMP", referencedColumnName = "ID"),
@@ -30,7 +31,16 @@ public class Emprunt implements java.io.Serializable {
     )
     private Set<Livre> livres;
 
+    {
+        livres = new HashSet<>();
+    }
     public Emprunt() {
+    }
+
+    public Emprunt(LocalDateTime dateDebut, LocalDateTime dateFin, int delai) {
+        this.dateDebut = dateDebut;
+        this.dateFin = dateFin;
+        this.delai = delai;
     }
 
     public Integer getId() {
@@ -65,12 +75,31 @@ public class Emprunt implements java.io.Serializable {
         this.delai = delai;
     }
 
-    public Client getToto() {
-        return toto;
+    public Client getClient() {
+        return client;
     }
 
-    public void setToto(Client client) {
-        this.toto = client;
+    public void setClient(Client client) {
+        if (this.client != null) {
+            this.client.getEmprunts().remove(this);
+        }
+        this.client = client;
+        if (this.client != null) {
+            this.client.getEmprunts().add(this);
+        }
+    }
+    //Méthodes utilitaires pour synchroniser vos data en mémoire
+    public void addLivre(Livre livre) {
+        if (livre != null) {
+            this.livres.add(livre);
+            livre.getEmprunts().add(this);
+        }
+    }
+    public void removeLivre(Livre livre) {
+        if (livre != null) {
+            this.livres.remove(livre);
+            livre.getEmprunts().remove(this);
+        }
     }
 
     @Override
@@ -80,7 +109,7 @@ public class Emprunt implements java.io.Serializable {
         sb.append(", dateDebut=").append(dateDebut);
         sb.append(", dateFin=").append(dateFin);
         sb.append(", delai=").append(delai);
-        sb.append(", livre=").append(toto);
+        sb.append(", livre=").append(client);
         sb.append('}');
         return sb.toString();
     }

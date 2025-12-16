@@ -1,10 +1,14 @@
 package fr.sdv.b32526.biblio;
 
+import fr.sdv.b32526.biblio.bo.Client;
+import fr.sdv.b32526.biblio.bo.Emprunt;
 import fr.sdv.b32526.biblio.bo.Livre;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.TypedQuery;
+
+import java.time.LocalDateTime;
 
 public class App {
 
@@ -33,6 +37,15 @@ public class App {
 
             System.out.println(livreGerminal);
 
+            //Création d'un nouveau client avec un nouvel emprunt de deux livres
+            Client client = new Client("Séga", "S");
+            Emprunt emprunt = new Emprunt(LocalDateTime.now(), LocalDateTime.now(), 1);
+            emprunt.addLivre(livreGerminal);
+            emprunt.addLivre(new Livre("Clean Code", "Uncle Bob"));
+            client.addEmprunt(emprunt);
+
+
+            em.persist(client);
 
             em.getTransaction().commit();
         }

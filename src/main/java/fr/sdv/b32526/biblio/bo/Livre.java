@@ -3,6 +3,7 @@ package fr.sdv.b32526.biblio.bo;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -19,6 +20,10 @@ public class Livre implements Serializable {
     private String auteur;
     @ManyToMany(mappedBy = "livres")
     private Set<Emprunt> emprunts;
+
+    {
+        emprunts = new HashSet<>();
+    }
 
     public Livre() {
     }
@@ -50,6 +55,14 @@ public class Livre implements Serializable {
 
     public void setAuteur(String auteur) {
         this.auteur = auteur;
+    }
+
+    public Set<Emprunt> getEmprunts() {
+        return emprunts;
+    }
+
+    public void setEmprunts(Set<Emprunt> emprunts) {
+        this.emprunts = emprunts;
     }
 
     @Override
